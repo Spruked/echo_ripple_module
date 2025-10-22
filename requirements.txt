@@ -1,0 +1,9 @@
+# Core dependencies
+fastapi
+uvicorn
+
+# Standard library modules (do not need to be installed):
+# asyncio, json, hashlib, datetime, typing
+
+# Local dependency (must be present in the Docker build context):
+# caleon_core_immutable.py (not found, must be provided for full functionality)

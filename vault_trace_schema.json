@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vault_trace_schema.json",
+  "title": "EchoRipple Vault Trace Schema",
+  "description": "Defines structure and validation rules for reflection trace entries stored in echo_ripple_reflection.vault.json and ripple_trace_log.json files.",
+
+  "type": "object",
+  "properties": {
+    "vault_id": {
+      "type": "string",
+      "description": "Unique identifier of the vault instance."
+    },
+    "session_metadata": {
+      "type": "object",
+      "description": "Information about the EchoRipple runtime session.",
+      "properties": {
+        "session_id": { "type": "string" },
+        "timestamp_start": { "type": "string", "format": "date-time" },
+        "timestamp_end": { "type": "string", "format": "date-time" },
+        "total_passes": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["session_id", "timestamp_start"]
+    },
+    "reflections": {
+      "type": "array",
+      "description": "Chronological list of individual ripple reflections.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "pass_id": { "type": "integer", "minimum": 1 },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "verdict_in": { "type": "object" },
+          "verdict_out": { "type": "object" },
+          "ethics_overlay": {
+            "type": "object",
+            "properties": {
+              "case_id": { "type": "integer" },
+              "net_utility": { "type": "number" },
+              "escalate": { "type": "boolean" },
+              "audit_ref": { "type": "string" }
+            },
+            "required": ["net_utility", "escalate"]
+          },
+          "drift_adjustment": { "type": "number" },
+          "certainty_shift": { "type": "number" },
+          "notes": { "type": "string" }
+        },
+        "required": ["pass_id", "timestamp", "verdict_in", "verdict_out"]
+      }
+    },
+    "summary": {
+      "type": "object",
+      "description": "Aggregated statistics after full reflection run.",
+      "properties": {
+        "average_net_utility": { "type": "number" },
+        "escalation_count": { "type": "integer" },
+        "ethical_stability_index": { "type": "number" },
+        "dominant_principle": { "type": "string" },
+        "source_vaults": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "description": "Administrative metadata for the vault trace file.",
+      "properties": {
+        "immutable": { "type": "boolean" },
+        "access_control": {
+          "type": "object",
+          "properties": {
+            "authorized_editor": { "type": "string" },
+            "external_modification": { "type": "boolean" }
+          }
+        },
+        "audit": {
+          "type": "object",
+          "properties": {
+            "last_modified": { "type": "string", "format": "date-time" },
+            "checksum": { "type": "string" }
+          }
+        }
+      }
+    }
+  },
+  "required": ["vault_id", "session_metadata", "reflections", "summary", "meta"]
+}

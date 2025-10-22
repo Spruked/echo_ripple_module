@@ -1,0 +1,53 @@
+# ============================================================
+# EchoRipple – ICS-V2 Compliant Docker Compose Configuration
+# Author: Bryan A. Spruk
+# Version: 1.0.0
+# ============================================================
+
+version: "3.9"
+
+services:
+  echoripple:
+    container_name: echoripple_core
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: ["python", "echoripple_main.py"]
+    restart: unless-stopped
+
+    # ---- Networking & Ports ----
+    ports:
+      - "8088:8088"        # Optional FastAPI test API port
+    expose:
+      - "8088"
+
+    # ---- Volumes for persistence ----
+    volumes:
+      - ./echoripple/vaults:/app/echoripple/vaults
+      - ./logs:/app/logs
+
+    # ---- Environment ----
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PROMETHEUS_CORE=ECHO_RIPPLE
+      - ICS_VERSION=V2
+      - API_ENABLED=true
+
+    # ---- Healthcheck ----
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys; sys.exit(0)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+    # ---- Resource constraints (optional) ----
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+
+# ---- Optional persistent network ----
+networks:
+  default:
+    name: ics_v2_network
